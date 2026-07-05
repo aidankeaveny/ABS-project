@@ -266,8 +266,10 @@ Fitting a single logistic regression on the combined dataset:
 
 ```
 p(d) = 1 / (1 + exp(−(α + β·d)))
-α = −0.0253,  β = 1.267/inch,  AUC = 0.983
+α = −0.0253,  β = 1.267/inch
 ```
+
+Overall (hybrid) CV AUC = 0.983 — but this is dominated by the imputed tail data where discrimination is trivial. **Near-boundary AUC (|d| < 3", n = 8,197 real ABS calls) = 0.526**, barely above chance. The model's value is the physics-constrained β slope, not its AUC on near-boundary data.
 
 The fitted β implies σ_total = π/(√3 × β) = 1.43", and back-calculating σ_umpire = √(σ_total² − σ_ABS²) = 1.42". This empirically grounded estimate of umpire location uncertainty is close to the 1.50" value assumed in the earlier physics model, validating the general approach.
 
@@ -308,12 +310,12 @@ Compares actual 2026 MLB challenge decisions against d*(S). For each challenge:
 4. Joins against `d_star_table.parquet`
 5. Classifies as optimal or suboptimal
 
-Key findings from the 2026 season (March 25 – July 3, n = 4,102 challenges):
-- **3.9% optimal rate**: teams challenge in a game state and with a d value where the model says they should challenge only 3.9% of the time
-- **For called strikes**: mean d = −0.02" at time of challenge; model threshold in competitive mid-game states is approximately d* ≈ +1.5" to +2.5". Teams challenge far below threshold (the Romer-style finding).
-- **For called balls**: threshold is τ(S) < 0.53, which is satisfied in ~4.7% of challenged states — predominantly two-strike counts where a strike would end the at-bat
-- **k-consistency (Corollary 2)**: batters are not more selective with their last challenge than when they have two. MiLB data shows a small but statistically significant violation (p = 0.027, 0.07" difference in mean d for called strikes)
-- **Leverage (Corollary 3)**: optimal challenges occur at 7.4× higher mean A(S) than suboptimal challenges, consistent with the model's prediction that high-leverage states attract more optimal challenges
+Key findings from the 2026 season (March 25 – July 4, n = 4,148 challenges):
+- **3.81% optimal rate** (95% bootstrap CI: 3.23%–4.39%): teams challenge in a game state and with a d value where the model says they should challenge only 3.81% of the time
+- **For called strikes**: mean d = −0.02" at time of challenge; model threshold in competitive mid-game states is approximately d* ≈ +1.65" to +2.14". Teams challenge far below threshold (the Romer-style finding).
+- **For called balls**: threshold is τ(S) < 0.53, satisfied in 22% of competitive game states — catchers are frequently challenging in low-leverage situations where the model says to wait
+- **k-consistency (Corollary 2)**: teams with k=1 challenge with mean d = −1.33" vs k=2 at −1.22" — wrong direction, inconsistent with the model. Two-sided t-test: p = 0.126 (not significant). Corollary 2 holds algebraically in the model for any K2_RATIO < 1.
+- **Leverage (Corollary 3)**: optimal challenges occur at 5.95× (≈ 6.0×) higher mean A(S) than suboptimal challenges (95% CI: 4.90×–7.18×); mean A optimal = 0.0593, mean A suboptimal = 0.0100
 
 ---
 
@@ -343,7 +345,7 @@ All data files in `data/processed/` are reproducible by running the pipeline. Th
 | `milb_all_called_strikes.parquet` | All MiLB called strikes (not just challenges), used as tail pseudo-labels |
 | `tau_table.parquet` | τ(S) for all game states |
 | `d_star_table.parquet` | d*(S) and should_challenge for all game states |
-| `mlb2026_challenges.parquet` | 4,108 MLB 2026 challenge rows |
+| `mlb2026_challenges.parquet` | 4,204 MLB 2026 challenge rows (4,148 after filtering and state matching) |
 | `mlb2026_validated.parquet` | MLB 2026 challenges with d, d*, τ, A, B, optimal flag |
 
 ---
